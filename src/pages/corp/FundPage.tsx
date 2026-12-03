@@ -60,8 +60,8 @@ export function FundPage({ view }: { view: FundView }) {
 
   const applying = data.applicable.find((a) => a.orderId === busy);
   const increasingLoan = data.loans.find((l) => l.id === increasing);
-  // 상환 완료를 뺀, 지금 진행 중인 대출 (합계는 현재 대출 금액 기준)
-  const activeLoans = data.loans.filter((l) => l.status !== 'REPAID');
+  // 실행된 대출만 셉니다 (승인 대기·보류·상환 완료는 뺌. 합계는 현재 대출 금액 기준)
+  const activeLoans = data.loans.filter((l) => l.status === 'EXECUTED');
   const q = query.trim().replace(/\s/g, '').toLowerCase();
   const shown = q
     ? data.applicable.filter((a) => a.counterpartyName.replace(/\s/g, '').toLowerCase().includes(q))
@@ -298,7 +298,12 @@ export function FundPage({ view }: { view: FundView }) {
                   <td>
                     <b>{l.id}</b>
                   </td>
-                  <td>{l.orderLabel}</td>
+                  <td>
+                    {l.orderLabel}
+                    {l.status === 'HOLD' && l.holdReason && (
+                      <div className="small muted">보류 사유: {l.holdReason}</div>
+                    )}
+                  </td>
                   <td className="num">{won(l.maxAmount)}</td>
                   <td className="num">
                     <b>{won(l.amount)}</b>
@@ -308,6 +313,12 @@ export function FundPage({ view }: { view: FundView }) {
                   <td>
                     {l.status === 'REPAID' ? (
                       <Pill tone="ok">상환 완료</Pill>
+                    ) : l.status === 'PENDING' ? (
+                      <Pill tone="warn">승인 대기</Pill>
+                    ) : l.status === 'HOLD' ? (
+                      <span title={l.holdReason}>
+                        <Pill tone="bad">보류</Pill>
+                      </span>
                     ) : l.canIncrease ? (
                       <button
                         type="button"

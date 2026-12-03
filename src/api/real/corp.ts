@@ -66,6 +66,7 @@ const toOrderLoan = (l: CompanyLoanDto): OrderLoan => ({
   executedAt: optDate(l.loanExecutionDate),
   dueDate: optDate(l.loanExpirationDate),
   repaidAt: optDate(l.repaidAt),
+  holdReason: l.status === 'HOLD' ? (l.reviewReason ?? undefined) : undefined,
   maxAmount: num(l.loanAmount),
   canIncrease: false,
 });

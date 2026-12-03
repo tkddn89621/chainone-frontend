@@ -116,6 +116,8 @@ export interface OrderLoan {
   id: string;
   amount: number;
   status: 'EXECUTED' | 'REPAID' | 'PENDING' | 'HOLD';
+  /** 은행이 보류한 사유 (status가 HOLD일 때) */
+  holdReason?: string;
   executedAt?: string;
   dueDate?: string;
   repaidAt?: string;

@@ -122,6 +122,7 @@ export interface CompanyLoanDto {
   loanExecutionDate: string | null;
   loanExpirationDate: string | null;
   repaidAt: string | null;
+  reviewReason?: string | null;
 }
 export interface CompanyAlertItemDto {
   alertId: number;

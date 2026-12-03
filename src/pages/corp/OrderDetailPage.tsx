@@ -349,14 +349,26 @@ function LoanCard({
               ) : null}
             </div>
             <div className="list__sub">
-              실행 {o.loan.executedAt}
-              {o.loan.status === 'REPAID'
-                ? ` · 상환 ${o.loan.repaidAt} (대금에서 자동 회수)`
-                : ` · 만기 ${o.loan.dueDate} · 대금이 들어오면 자동 회수`}
+              {o.loan.status === 'PENDING' ? (
+                '은행 승인을 기다리고 있습니다. 승인되면 바로 실행됩니다.'
+              ) : o.loan.status === 'HOLD' ? (
+                `은행이 보류했습니다.${o.loan.holdReason ? ` 사유: ${o.loan.holdReason}` : ''}`
+              ) : (
+                <>
+                  실행 {o.loan.executedAt}
+                  {o.loan.status === 'REPAID'
+                    ? ` · 상환 ${o.loan.repaidAt} (대금에서 자동 회수)`
+                    : ` · 만기 ${o.loan.dueDate} · 대금이 들어오면 자동 회수`}
+                </>
+              )}
             </div>
           </div>
           {o.loan.status === 'REPAID' ? (
             <Pill tone="ok">상환 완료</Pill>
+          ) : o.loan.status === 'PENDING' ? (
+            <Pill tone="warn">승인 대기</Pill>
+          ) : o.loan.status === 'HOLD' ? (
+            <Pill tone="bad">보류</Pill>
           ) : o.loan.canIncrease && o.loan.maxAmount ? (
             <>
               <button
