@@ -303,12 +303,14 @@ export async function getFund(): Promise<FundOverview> {
 }
 
 /**
- * 생산자금 신청 — POST /api/v1/companies/loans { orderId }
- * 금액은 백엔드가 정합니다(발주금액의 80%와 한도 잔액 중 작은 금액). 화면에서 고른 amount는 보내지 않습니다.
+ * 생산자금 신청 — POST /api/v1/companies/loans { orderId, amount }
+ * 화면에서 고른 금액으로 신청합니다. 최대 금액(발주금액의 80%와 한도 잔액 중 작은 금액)을 넘으면 백엔드가 거절합니다.
  */
-export async function requestLoan(orderId: string, _amount: number): Promise<OrderDetail> {
-  void _amount;
-  await api('POST', '/companies/loans', { orderId: Number(orderId) });
+export async function requestLoan(orderId: string, amount: number): Promise<OrderDetail> {
+  await api('POST', '/companies/loans', {
+    orderId: Number(orderId),
+    amount: amount > 0 ? amount : null,
+  });
   return getOrder(orderId);
 }
 
