@@ -57,6 +57,46 @@ export async function request<T>(method: Method, path: string, body?: unknown): 
   return data as T;
 }
 
+/** 백엔드 공통 응답 틀: { isSuccess, code, message, result, error } */
+interface ApiEnvelope<T> {
+  isSuccess: boolean;
+  code: string;
+  message: string;
+  result: T;
+  error?: unknown;
+}
+
+/**
+ * 실제 백엔드 호출. 공통 응답 틀에서 result만 꺼내 돌려줍니다.
+ * path는 '/api/v1' 뒤부터 적습니다. 예: api('GET', '/companies/orders')
+ */
+export async function api<T>(method: Method, path: string, body?: unknown): Promise<T> {
+  const envelope = await request<ApiEnvelope<T> | undefined>(method, `/api/v1${path}`, body);
+  if (envelope && typeof envelope === 'object' && envelope.isSuccess === false) {
+    throw new ApiError(
+      envelope.message ?? '요청을 처리하지 못했습니다.',
+      200,
+      envelope.code,
+      envelope,
+    );
+  }
+  return (envelope?.result ?? undefined) as T;
+}
+
+/** 쿼리 문자열 만들기. 값이 없는 항목은 뺍니다. 배열은 같은 이름으로 여러 번 넣습니다. */
+export function qs(
+  params: Record<string, string | number | boolean | string[] | undefined | null>,
+): string {
+  const sp = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined || value === null || value === '') continue;
+    if (Array.isArray(value)) value.forEach((v) => sp.append(key, v));
+    else sp.set(key, String(value));
+  }
+  const text = sp.toString();
+  return text ? `?${text}` : '';
+}
+
 function safeJson(text: string): unknown {
   try {
     return JSON.parse(text);

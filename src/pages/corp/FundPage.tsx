@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { getFund, increaseLoan, requestLoan } from '../../api/corp';
+import { applyLimit, getFund, increaseLoan, requestLoan } from '../../api/corp';
 import type { FundOverview, LimitStatus } from '../../api/types';
 import { Icon } from '../../components/Icon';
 import { RiskGauge } from '../../components/RiskGauge';
@@ -70,8 +70,28 @@ export function FundPage({ view }: { view: FundView }) {
   const apply = async (orderId: string, amount: number) => {
     setMsg('');
     const o = await requestLoan(orderId, amount);
-    setMsg(`${o.loan?.id} 생산자금 ${won(o.loan?.amount)}이 실행되었습니다.`);
+    setMsg(
+      o.loan?.status === 'PENDING'
+        ? `생산자금 ${won(o.loan?.amount)}을 신청했습니다. 은행 승인 후 실행됩니다.`
+        : `${o.loan?.id} 생산자금 ${won(o.loan?.amount)}이 실행되었습니다.`,
+    );
     reload();
+  };
+
+  // 거래 상대별 한도 신청: 약정에 동의하는지 묻고 신청합니다
+  const applyForLimit = async (counterpartyId: string, counterpartyName: string) => {
+    const ok = window.confirm(
+      `${counterpartyName} 거래용 한도를 신청합니다.\n한도 신청 약정과 정보 제공에 동의하고 진행할까요?`,
+    );
+    if (!ok) return;
+    setMsg('');
+    try {
+      await applyLimit(counterpartyId);
+      setMsg(`${counterpartyName} 거래용 한도를 신청했습니다. 은행 심사 후 결과를 알려 드립니다.`);
+      reload();
+    } catch (e) {
+      window.alert(e instanceof Error ? e.message : '한도 신청을 처리하지 못했습니다.');
+    }
   };
 
   return (
@@ -135,7 +155,7 @@ export function FundPage({ view }: { view: FundView }) {
                       <button
                         type="button"
                         className="btn btn--primary btn--sm"
-                        onClick={() => alert('한도 신청 화면은 백엔드 연결 후 이어서 만듭니다.')}
+                        onClick={() => void applyForLimit(l.counterpartyId, l.counterpartyName)}
                       >
                         한도 신청
                       </button>
