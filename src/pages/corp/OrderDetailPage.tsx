@@ -218,13 +218,13 @@ function receivedAction(o: OrderDetail, btn: Btn, deliverBtn: ReactNode): ReactN
       return (
         <Waiting>
           보낸 기업의 수령 확인을 기다리고 있습니다. 납품 등록 후 10일이 지나면 자동으로 수령
-          처리됩니다. (자동 수령 {addDaysLabel(o.deliveredAt!, 10)})
+          처리됩니다. (자동 수령 {addDaysLabel(o.deliveredAt, 10)})
         </Waiting>
       );
     case 'RECEIVED':
       return (
         <Waiting>
-          보낸 기업의 대금 지급을 기다리고 있습니다. 지급 기한 {addDaysLabel(o.deliveredAt!, 60)}{' '}
+          보낸 기업의 대금 지급을 기다리고 있습니다. 지급 기한 {addDaysLabel(o.deliveredAt, 60)}{' '}
           (납품일부터 60일)
         </Waiting>
       );
@@ -288,7 +288,7 @@ function sentAction(o: OrderDetail, btn: Btn): ReactNode {
         <div className="detail-action">
           {btn(`대금 지급 등록 (${won(o.amount)} 전액)`, 'pay')}
           <span className="small muted">
-            지급 기한 {addDaysLabel(o.deliveredAt!, 60)} (납품일부터 60일)
+            지급 기한 {addDaysLabel(o.deliveredAt, 60)} (납품일부터 60일)
           </span>
         </div>
       );

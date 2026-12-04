@@ -22,8 +22,10 @@ export function won(n: number | undefined | null): string {
 export const dot = (d: string) => d.replaceAll('-', '.');
 
 /** 날짜에 n일을 더한 'YYYY-MM-DD' */
-export function addDaysLabel(d: string, n: number): string {
-  const t = new Date(d + 'T00:00:00Z');
+export function addDaysLabel(d: string | undefined, n: number): string {
+  // 날짜가 비어 있거나 잘못된 값이면 화면이 멈추지 않게 표시만 바꿉니다
+  const t = new Date((d ?? '') + 'T00:00:00Z');
+  if (Number.isNaN(t.getTime())) return '날짜 미정';
   t.setUTCDate(t.getUTCDate() + n);
   return t.toISOString().slice(0, 10);
 }
